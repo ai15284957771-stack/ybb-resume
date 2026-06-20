@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1114,10 +1114,10 @@ document.getElementById('modal-overlay').addEventListener('click', e => { if (e.
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
 // ===== Theme Toggle =====
-let currentTheme = 'dark';
+let currentTheme = 'light';
 document.documentElement.setAttribute('data-theme', currentTheme);
 function toggleTheme() {
-  currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  currentTheme = currentTheme === 'light' ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', currentTheme);
   document.getElementById('theme-icon').innerHTML = currentTheme === 'dark' ? '&#9790;' : '&#9728;';
 }
