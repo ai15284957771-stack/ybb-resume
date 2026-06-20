@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>杨彬彬 - 数据分析 · 经营分析</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --primary: #6366f1;
+    --primary-light: #818cf8;
+    --primary-dark: #4f46e5;
+    --secondary: #06b6d4;
+    --accent: #f43f5e;
+    --success: #10b981;
+    --bg: #0f172a;
+    --bg-card: rgba(30, 41, 59, 0.7);
+    --bg-card-hover: rgba(30, 41, 59, 0.9);
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --text-dim: #64748b;
+    --border: rgba(99, 102, 241, 0.12);
+    --border-hover: rgba(99, 102, 241, 0.3);
+    --glow: 0 0 30px rgba(99, 102, 241, 0.15);
+    --nav-bg: rgba(15, 23, 42, 0.85);
+    --tag-bg: rgba(99, 102, 241, 0.08);
+    --tag-border: rgba(99, 102, 241, 0.2);
+    --gradient-primary: linear-gradient(135deg, #6366f1, #06b6d4);
+    --gradient-accent: linear-gradient(135deg, #6366f1, #a855f7, #f43f5e);
+  }
+
+  [data-theme="light"] {
+    --primary: #4f46e5;
+    --primary-light: #6366f1;
+    --primary-dark: #4338ca;
+    --secondary: #0891b2;
+    --accent: #e11d48;
+    --success: #059669;
+    --bg: #f8fafc;
+    --bg-card: rgba(255, 255, 255, 0.8);
+    --bg-card-hover: rgba(255, 255, 255, 0.95);
+    --text: #1e293b;
+    --text-secondary: #475569;
+    --text-dim: #64748b;
+    --border: rgba(0, 0, 0, 0.08);
+    --border-hover: rgba(79, 70, 229, 0.25);
+    --glow: 0 4px 20px rgba(79, 70, 229, 0.1);
+    --nav-bg: rgba(248, 250, 252, 0.9);
+    --tag-bg: rgba(79, 70, 229, 0.06);
+    --tag-border: rgba(79, 70, 229, 0.15);
+    --gradient-primary: linear-gradient(135deg, #4f46e5, #0891b2);
+    --gradient-accent: linear-gradient(135deg, #4f46e5, #9333ea, #e11d48);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.8;
+    transition: background 0.4s ease, color 0.3s ease;
+  }
+
+  /* ===== Background ===== */
+  .bg-pattern {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 600px 600px at 20% 20%, rgba(99,102,241,0.06), transparent),
+      radial-gradient(ellipse 500px 500px at 80% 80%, rgba(6,182,212,0.04), transparent);
+  }
+
+  [data-theme="light"] .bg-pattern {
+    background:
+      radial-gradient(ellipse 600px 600px at 20% 20%, rgba(79,70,229,0.04), transparent),
+      radial-gradient(ellipse 500px 500px at 80% 80%, rgba(8,145,178,0.03), transparent);
+  }
+
+  /* ===== Navigation ===== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 0 48px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--nav-bg);
+    backdrop-filter: blur(24px) saturate(1.2);
+    -webkit-backdrop-filter: blur(24px) saturate(1.2);
+    border-bottom: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+
+  nav.scrolled {
+    box-shadow: 0 1px 20px rgba(0,0,0,0.1);
+  }
+
+  .nav-logo {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 1px;
+  }
+
+  .nav-links { display: flex; gap: 28px; list-style: none; }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--text-dim);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    position: relative;
+    transition: color 0.3s;
+    padding: 4px 0;
+  }
+
+  .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -2px; left: 0;
+    width: 0; height: 2px;
+    background: var(--gradient-primary);
+    border-radius: 1px;
+    transition: width 0.3s;
+  }
+
+  .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+
+  .theme-btn {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--tag-bg);
+    color: var(--text-dim);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: all 0.3s;
+  }
+
+  .theme-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    box-shadow: var(--glow);
+  }
+
+  .nav-hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    z-index: 1001;
+  }
+
+  .nav-hamburger span {
+    width: 22px; height: 2px;
+    background: var(--primary);
+    border-radius: 1px;
+    transition: all 0.3s;
+  }
+
+  /* ===== Sections ===== */
+  section {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    padding: 100px 60px 80px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: "SF Mono", "Cascadia Code", "Consolas", "Menlo", monospace;
+    font-size: 12px;
+    color: var(--primary);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    opacity: 0.8;
+  }
+
+  .section-heading {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 48px;
+    position: relative;
+    display: inline-block;
+  }
+
+  .section-heading::after {
+    content: '';
+    position: absolute;
+    bottom: -8px; left: 0;
+    width: 48px; height: 3px;
+    background: var(--gradient-primary);
+    border-radius: 2px;
+  }
+
+  /* ===== Hero ===== */
+  #hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding-top: 80px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    background: var(--tag-bg);
+    border: 1px solid var(--tag-border);
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--primary);
+    font-weight: 500;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeInUp 0.6s 0.2s forwards;
+  }
+
+  .hero-badge .dot {
+    width: 6px; height: 6px;
+    background: var(--success);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .hero-name {
+    font-size: 64px;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    letter-spacing: -1px;
+    opacity: 0;
+    animation: fadeInUp 0.6s 0.3s forwards;
+  }
+
+  .hero-name .gradient {
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-subtitle {
+    font-size: 20px;
+    color: var(--text-secondary);
+    font-weight: 300;
+    margin-bottom: 8px;
+    opacity: 0;
+    animation: fadeInUp 0.6s 0.4s forwards;
+  }
+
+  .hero-subtitle .typed {
+    color: var(--primary);
+    font-weight: 500;
+    border-right: 2px solid var(--primary);
+    padding-right: 3px;
+    animation: blink 1s infinite;
+  }
+
+  @keyframes blink {
+    0%, 50% { border-color: var(--primary); }
+    51%, 100% { border-color: transparent; }
+  }
+
+  .hero-summary {
+    font-size: 15px;
+    color: var(--text-dim);
+    max-width: 600px;
+    line-height: 1.9;
+    margin-top: 16px;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeInUp 0.6s 0.5s forwards;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 40px;
+    opacity: 0;
+    animation: fadeInUp 0.6s 0.6s forwards;
+  }
+
+  .stat-item { text-align: left; }
+
+  .stat-number {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  .hero-cta {
+    margin-top: 40px;
+    display: flex;
+    gap: 16px;
+    opacity: 0;
+    animation: fadeInUp 0.6s 0.7s forwards;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: none;
+  }
+
+  .btn-primary {
+    background: var(--gradient-primary);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(99, 102, 241, 0.4);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--primary);
+    border: 1.5px solid var(--tag-border);
+  }
+
+  .btn-outline:hover {
+    background: var(--tag-bg);
+    border-color: var(--primary);
+    transform: translateY(-2px);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    opacity: 0;
+    animation: fadeInUp 0.6s 0.9s forwards;
+  }
+
+  .scroll-hint span {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .scroll-line {
+    width: 1px; height: 32px;
+    background: linear-gradient(to bottom, var(--primary), transparent);
+    animation: scrollPulse 2s infinite;
+  }
+
+  @keyframes scrollPulse {
+    0% { opacity: 1; transform: scaleY(1); }
+    50% { opacity: 0.3; transform: scaleY(0.5); }
+    100% { opacity: 1; transform: scaleY(1); }
+  }
+
+  /* ===== About ===== */
+  .about-content {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 48px;
+    align-items: start;
+  }
+
+  .about-text p {
+    color: var(--text-secondary);
+    font-size: 15px;
+    margin-bottom: 18px;
+    line-height: 2;
+  }
+
+  .about-text .highlight {
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .about-highlights {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .highlight-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    transition: all 0.3s;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .highlight-card:hover {
+    border-color: var(--border-hover);
+    box-shadow: var(--glow);
+    transform: translateY(-2px);
+  }
+
+  .highlight-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: var(--tag-bg);
+    border: 1px solid var(--tag-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .highlight-card .hc-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .highlight-card .hc-desc {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+
+  /* ===== Info Grid ===== */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .info-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    transition: all 0.3s;
+  }
+
+  .info-item:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-1px);
+  }
+
+  .info-item .label {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+
+  .info-item .value {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  /* ===== Skills ===== */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 36px;
+  }
+
+  .skill-category h3 {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .skill-item { margin-bottom: 18px; }
+
+  .skill-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .skill-name { font-size: 14px; font-weight: 500; }
+
+  .skill-percent {
+    font-family: "SF Mono", "Cascadia Code", "Consolas", "Menlo", monospace;
+    font-size: 12px;
+    color: var(--primary);
+    font-weight: 500;
+  }
+
+  .skill-bar {
+    height: 5px;
+    background: rgba(99, 102, 241, 0.08);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .skill-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--gradient-primary);
+    width: 0;
+    transition: width 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 36px;
+  }
+
+  .skill-tag {
+    padding: 6px 14px;
+    background: var(--tag-bg);
+    border: 1px solid var(--tag-border);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    transition: all 0.3s;
+    cursor: default;
+  }
+
+  .skill-tag:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+    background: rgba(99, 102, 241, 0.12);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.1);
+  }
+
+  /* ===== Timeline ===== */
+  .timeline {
+    position: relative;
+    padding-left: 36px;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0;
+    width: 2px; height: 100%;
+    background: linear-gradient(to bottom, var(--primary), var(--secondary), transparent);
+    border-radius: 1px;
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 48px;
+    opacity: 0;
+    transform: translateX(-16px);
+    transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .timeline-item.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: -44px; top: 8px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2.5px solid var(--primary);
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+    z-index: 2;
+    transition: all 0.3s;
+  }
+
+  .timeline-item:hover .timeline-dot {
+    background: var(--primary);
+    box-shadow: 0 0 0 6px rgba(99, 102, 241, 0.2);
+  }
+
+  .timeline-date {
+    font-family: "SF Mono", "Cascadia Code", "Consolas", "Menlo", monospace;
+    font-size: 12px;
+    color: var(--primary);
+    font-weight: 500;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  .timeline-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    transition: all 0.3s;
+  }
+
+  .timeline-card:hover {
+    border-color: var(--border-hover);
+    box-shadow: var(--glow);
+    transform: translateX(4px);
+  }
+
+  .timeline-role {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .timeline-company {
+    font-size: 14px;
+    color: var(--secondary);
+    font-weight: 500;
+    margin-bottom: 14px;
+  }
+
+  .timeline-desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.9;
+    margin-bottom: 14px;
+  }
+
+  .timeline-achievements {
+    list-style: none;
+    padding: 0;
+  }
+
+  .timeline-achievements li {
+    font-size: 13px;
+    color: var(--text-secondary);
+    padding: 5px 0 5px 20px;
+    position: relative;
+    line-height: 1.8;
+  }
+
+  .timeline-achievements li::before {
+    content: '';
+    position: absolute;
+    left: 4px; top: 14px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gradient-primary);
+  }
+
+  .metric {
+    color: var(--primary);
+    font-weight: 600;
+    font-family: "SF Mono", "Cascadia Code", "Consolas", "Menlo", monospace;
+    font-size: 13px;
+  }
+
+  .timeline-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+
+  .timeline-tag {
+    padding: 3px 10px;
+    background: var(--tag-bg);
+    border: 1px solid var(--tag-border);
+    border-radius: 4px;
+    font-size: 11px;
+    color: var(--primary);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  /* ===== Projects ===== */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+
+  .project-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    transition: all 0.4s;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .project-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: var(--gradient-accent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .project-card:hover::before { opacity: 1; }
+
+  .project-card:hover {
+    border-color: var(--border-hover);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    transform: translateY(-4px);
+  }
+
+  .project-number {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 40px;
+    font-weight: 800;
+    color: rgba(99,102,241,0.06);
+    position: absolute;
+    top: 12px; right: 20px;
+    line-height: 1;
+  }
+
+  .project-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .project-role-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--tag-bg);
+    border-radius: 4px;
+    font-size: 11px;
+    color: var(--primary);
+    font-weight: 500;
+    margin-bottom: 14px;
+  }
+
+  .project-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.8;
+    margin-bottom: 18px;
+  }
+
+  .project-results {
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .project-results h4 {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 11px;
+    color: var(--primary);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .project-results li {
+    font-size: 13px;
+    color: var(--text-secondary);
+    padding: 3px 0 3px 14px;
+    position: relative;
+    list-style: none;
+    line-height: 1.7;
+  }
+
+  .project-results li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 11px;
+    width: 5px; height: 5px;
+    border-radius: 1px;
+    background: var(--accent);
+    transform: rotate(45deg);
+  }
+
+  .project-results .metric-val {
+    color: var(--primary);
+    font-weight: 700;
+    font-family: "SF Mono", "Cascadia Code", "Consolas", "Menlo", monospace;
+    font-size: 13px;
+  }
+
+  /* ===== Modal ===== */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(12px);
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal-content {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    max-width: 660px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 36px;
+    position: relative;
+    animation: modalIn 0.3s ease-out;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.96) translateY(16px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 14px; right: 16px;
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+    width: 32px; height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+  }
+
+  .modal-close:hover {
+    color: var(--accent);
+    background: rgba(244, 63, 94, 0.08);
+  }
+
+  .modal-content h2 { font-size: 22px; margin-bottom: 6px; }
+
+  .modal-content .modal-role {
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 20px;
+  }
+
+  .modal-content .modal-section { margin-bottom: 20px; }
+
+  .modal-content .modal-section h3 {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 12px;
+    color: var(--primary);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+  }
+
+  .modal-content .modal-section p,
+  .modal-content .modal-section li {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.9;
+  }
+
+  .modal-content .modal-section ul { list-style: none; padding: 0; }
+
+  .modal-content .modal-section li {
+    padding: 3px 0 3px 16px;
+    position: relative;
+  }
+
+  .modal-content .modal-section li::before {
+    content: '';
+    position: absolute;
+    left: 2px; top: 12px;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--primary);
+  }
+
+  /* ===== Education ===== */
+  .edu-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    transition: all 0.3s;
+  }
+
+  .edu-card:hover {
+    border-color: var(--border-hover);
+    box-shadow: var(--glow);
+  }
+
+  .edu-icon {
+    width: 64px; height: 64px;
+    background: var(--tag-bg);
+    border: 1px solid var(--tag-border);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+
+  .edu-info h3 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+
+  .edu-info .edu-major {
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .edu-info .edu-date {
+    font-family: "SF Mono", "Cascadia Code", "Consolas", "Menlo", monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .edu-extra {
+    margin-top: 20px;
+    padding: 16px 20px;
+    background: var(--tag-bg);
+    border-left: 3px solid var(--primary);
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.8;
+  }
+
+  .edu-extra strong {
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  /* ===== Contact ===== */
+  #contact {
+    text-align: center;
+    padding-bottom: 100px;
+  }
+
+  #contact .section-heading::after {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .contact-grid {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .contact-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: all 0.3s;
+    text-decoration: none;
+    color: var(--text);
+    min-width: 240px;
+  }
+
+  .contact-item:hover {
+    border-color: var(--border-hover);
+    box-shadow: var(--glow);
+    transform: translateY(-3px);
+  }
+
+  .contact-icon {
+    width: 44px; height: 44px;
+    background: var(--tag-bg);
+    border: 1px solid var(--tag-border);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .contact-label {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+    font-weight: 500;
+  }
+
+  .contact-value {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  /* ===== Footer ===== */
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 32px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  /* ===== Animations ===== */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: all 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ===== Scrollbar ===== */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--gradient-primary);
+    border-radius: 3px;
+  }
+
+  /* ===== Print ===== */
+  @media print {
+    nav, .scroll-hint, .scroll-line, .theme-btn, .nav-hamburger, .bg-pattern, .hero-cta { display: none !important; }
+    section { padding: 20px 0; min-height: auto; page-break-inside: avoid; }
+    .hero-name { font-size: 36px; }
+    .reveal { opacity: 1; transform: none; }
+    .timeline-item { opacity: 1; transform: none; }
+    body { background: #fff; color: #1e293b; }
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 900px) {
+    section { padding: 80px 20px 60px; }
+    .hero-name { font-size: 42px; }
+    .hero-stats { gap: 20px; flex-wrap: wrap; }
+    .stat-number { font-size: 28px; }
+    .about-content { grid-template-columns: 1fr; gap: 28px; }
+    .skills-grid { grid-template-columns: 1fr; gap: 28px; }
+    .projects-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .nav-hamburger { display: flex; }
+    .nav-links.open {
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+      top: 60px; left: 0; right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(24px);
+      padding: 20px;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .edu-card { flex-direction: column; text-align: center; gap: 16px; }
+    .contact-grid { flex-direction: column; align-items: center; }
+    .modal-content { padding: 20px; margin: 16px; }
+    nav { padding: 0 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-pattern"></div>
+
+<!-- Navigation -->
+<nav>
+  <div class="nav-logo">YBB</div>
+  <ul class="nav-links">
+    <li><a href="#hero" class="active">首页</a></li>
+    <li><a href="#about">关于</a></li>
+    <li><a href="#skills">技能</a></li>
+    <li><a href="#experience">经历</a></li>
+    <li><a href="#projects">项目</a></li>
+    <li><a href="#education">教育</a></li>
+    <li><a href="#contact">联系</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="theme-btn" onclick="toggleTheme()" title="切换主题">
+      <span id="theme-icon">&#9790;</span>
+    </button>
+    <div class="nav-hamburger" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section id="hero">
+  <div class="hero-badge">
+    <span class="dot"></span>
+    开放新机会中
+  </div>
+  <h1 class="hero-name"><span class="gradient">杨彬彬</span></h1>
+  <p class="hero-subtitle">
+    <span class="typed" id="typed-text"></span>
+  </p>
+  <p class="hero-summary">
+    7年互联网从业经验，专注数据分析与经营分析。在字节跳动主导30+项目接入评估与落地，擅长搭建经营指标体系、推动成本优化，将数据洞察转化为可执行的业务增长策略。
+  </p>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-number"><span class="counter" data-target="7">0</span>+</div>
+      <div class="stat-label">年从业经验</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number"><span class="counter" data-target="30">0</span>+</div>
+      <div class="stat-label">项目评估落地</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number"><span class="counter" data-target="10">0</span>+</div>
+      <div class="stat-label">BI看板搭建</div>
+    </div>
+  </div>
+  <div class="hero-cta">
+    <a href="#experience" class="btn btn-primary">查看经历 &darr;</a>
+    <a href="#contact" class="btn btn-outline">联系我 &rarr;</a>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- About -->
+<section id="about">
+  <div class="section-label reveal">// ABOUT ME</div>
+  <h2 class="section-heading reveal">关于我</h2>
+  <div class="about-content">
+    <div class="about-text reveal">
+      <p>
+        <span class="highlight">7年</span>互联网从业经历，其中<span class="highlight">4年</span>数据分析、<span class="highlight">3年</span>经营分析深耕。
+        擅长商业数据分析、指标体系建设及异常归因分析，能够从海量数据中提炼核心洞察，驱动业务决策。
+      </p>
+      <p>
+        具备丰富的跨部门协调与项目推进经验，主导企业号入驻流程优化、经营成本分析体系搭建等公司级项目。
+        善于将数据洞察转化为<span class="highlight">可落地的业务策略</span>，推动降本增效。
+      </p>
+      <p>
+        目前就职于<span class="highlight">字节跳动</span>，负责新业务接入评估、关键指标体系搭建、
+        经营成本分析及跨部门项目推动，为公司战略规划提供数据驱动的决策支持。
+      </p>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="label">姓名</div>
+          <div class="value">杨彬彬</div>
+        </div>
+        <div class="info-item">
+          <div class="label">年龄</div>
+          <div class="value">28岁</div>
+        </div>
+        <div class="info-item">
+          <div class="label">学历</div>
+          <div class="value">本科</div>
+        </div>
+        <div class="info-item">
+          <div class="label">工作年限</div>
+          <div class="value">7年+</div>
+        </div>
+        <div class="info-item">
+          <div class="label">当前公司</div>
+          <div class="value">字节跳动</div>
+        </div>
+        <div class="info-item">
+          <div class="label">当前职位</div>
+          <div class="value">经营分析</div>
+        </div>
+        <div class="info-item">
+          <div class="label">所在城市</div>
+          <div class="value">成都</div>
+        </div>
+        <div class="info-item">
+          <div class="label">语言能力</div>
+          <div class="value">英语 / 普通话</div>
+        </div>
+      </div>
+    </div>
+    <div class="about-highlights reveal">
+      <div class="highlight-card">
+        <div class="highlight-icon">&#x1F4CA;</div>
+        <div>
+          <div class="hc-title">数据驱动决策</div>
+          <div class="hc-desc">从数据采集、清洗到分析建模，精通全链路数据分析方法论，让数据真正服务于业务决策</div>
+        </div>
+      </div>
+      <div class="highlight-card">
+        <div class="highlight-icon">&#x1F3AF;</div>
+        <div>
+          <div class="hc-title">指标体系搭建</div>
+          <div class="hc-desc">运用OSM、AHP等模型，从0到1搭建业务指标体系，建立可视化监控与异常归因体系</div>
+        </div>
+      </div>
+      <div class="highlight-card">
+        <div class="highlight-icon">&#x1F4B0;</div>
+        <div>
+          <div class="hc-title">经营成本优化</div>
+          <div class="hc-desc">主导多基地经营成本分析，通过专项分析定位降本空间，推动策略落地实现显著结余</div>
+        </div>
+      </div>
+      <div class="highlight-card">
+        <div class="highlight-icon">&#x1F91D;</div>
+        <div>
+          <div class="hc-title">跨部门项目推进</div>
+          <div class="hc-desc">具备丰富的跨部门协调经验，主导公司级项目从立项到交付，确保目标达成</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Skills -->
+<section id="skills">
+  <div class="section-label reveal">// SKILLS</div>
+  <h2 class="section-heading reveal">专业技能</h2>
+  <div class="skills-grid">
+    <div class="skill-category reveal">
+      <h3>数据分析工具</h3>
+      <div class="skill-item">
+        <div class="skill-header">
+          <span class="skill-name">SQL</span>
+          <span class="skill-percent">95%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill" data-width="95"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-header">
+          <span class="skill-name">Excel / PPT / ThinkCell</span>
+          <span class="skill-percent">92%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill" data-width="92"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-header">
+          <span class="skill-name">Python (pandas / numpy)</span>
+          <span class="skill-percent">78%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill" data-width="78"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-header">
+          <span class="skill-name">PowerQuery / Access</span>
+          <span class="skill-percent">85%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill" data-width="85"></div></div>
+      </div>
+    </div>
+    <div class="skill-category reveal">
+      <h3>可视化 &amp; BI</h3>
+      <div class="skill-item">
+        <div class="skill-header">
+          <span class="skill-name">Tableau</span>
+          <span class="skill-percent">90%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill" data-width="90"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-header">
+          <span class="skill-name">Power BI</span>
+          <span class="skill-percent">88%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill" data-width="88"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-header">
+          <span class="skill-name">帆软 / 风神看板</span>
+          <span class="skill-percent">85%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill" data-width="85"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-header">
+          <span class="skill-name">SAP HANA 报表</span>
+          <span class="skill-percent">80%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill" data-width="80"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="skill-tags reveal" style="margin-top: 40px;">
+    <span class="skill-tag">指标体系建设</span>
+    <span class="skill-tag">异常归因分析</span>
+    <span class="skill-tag">商业数据洞察</span>
+    <span class="skill-tag">经营成本分析</span>
+    <span class="skill-tag">AHP层次分析</span>
+    <span class="skill-tag">PPMCC相关性</span>
+    <span class="skill-tag">线性回归</span>
+    <span class="skill-tag">OSM模型</span>
+    <span class="skill-tag">数据爬虫</span>
+    <span class="skill-tag">SOP制定</span>
+    <span class="skill-tag">跨部门协调</span>
+    <span class="skill-tag">项目管理</span>
+    <span class="skill-tag">市场竞争分析</span>
+  </div>
+</section>
+
+<!-- Experience -->
+<section id="experience">
+  <div class="section-label reveal">// EXPERIENCE</div>
+  <h2 class="section-heading reveal">工作经历</h2>
+  <div class="timeline">
+    <!-- ByteDance -->
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">2021.08 — 至今</div>
+      <div class="timeline-card">
+        <div class="timeline-role">经营分析师</div>
+        <div class="timeline-company">字节跳动 &middot; 成都</div>
+        <div class="timeline-desc">
+          负责新业务接入评估、核心指标体系搭建、经营成本分析及跨部门项目推进，
+          为公司战略规划提供数据驱动的决策支持。
+        </div>
+        <ul class="timeline-achievements">
+          <li>累计主导 <span class="metric">30+</span> 个项目接入评估及落地，涵盖企业号准入、生活服务内容治理、dou+软硬广等业务线</li>
+          <li>从0到1搭建企业号准入电联环节核心指标体系，覆盖客户体验、风控、效率三大维度</li>
+          <li>制定并推行业务接入SOP标准流程，审核效率提升 <span class="metric">20%+</span></li>
+          <li>主导成都、宜宾双基地经营成本专项分析，定位降本空间并推动策略落地，实现成本结余 <span class="metric">20%+</span></li>
+          <li>成功协助基地承接新业务及跨基地业务调整，确保项目按时交付</li>
+        </ul>
+        <div class="timeline-tags">
+          <span class="timeline-tag">经营分析</span>
+          <span class="timeline-tag">项目管理</span>
+          <span class="timeline-tag">指标体系</span>
+          <span class="timeline-tag">SOP</span>
+          <span class="timeline-tag">成本优化</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kaisi -->
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">2019.01 — 2021.08</div>
+      <div class="timeline-card">
+        <div class="timeline-role">数据分析师</div>
+        <div class="timeline-company">深圳开思时代科技有限公司 &middot; 深圳</div>
+        <div class="timeline-desc">
+          负责市场竞争分析、经营数据驱动决策、业务运营优化及数据可视化报告体系建设。
+        </div>
+        <ul class="timeline-achievements">
+          <li>构建汽车后市场业务规模沙盘及城市竞争力模型，为 <span class="metric">59</span> 个核心城市制定差异化开拓策略</li>
+          <li>建立平台收费政策模型与商家绩效评分体系，推动佣金收入增长 <span class="metric">150%</span></li>
+          <li>搭建市场及供应数据分析体系与异常监控归因机制</li>
+          <li>从0到1完成供应指标体系搭建，独立设计 <span class="metric">8</span> 张SAP分析报表 + <span class="metric">5</span> 个Tableau监控看板</li>
+          <li>覆盖供应端 <span class="metric">80%</span> 业务分析场景，数据查询分析效率提升 <span class="metric">50%</span></li>
+        </ul>
+        <div class="timeline-tags">
+          <span class="timeline-tag">数据分析</span>
+          <span class="timeline-tag">Tableau</span>
+          <span class="timeline-tag">SAP</span>
+          <span class="timeline-tag">Python</span>
+          <span class="timeline-tag">市场竞争</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chengche Sichuan -->
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">2018.04 — 2018.12</div>
+      <div class="timeline-card">
+        <div class="timeline-role">商家运营</div>
+        <div class="timeline-company">橙车(上海)网络科技有限公司 &middot; 四川</div>
+        <div class="timeline-desc">
+          负责区域平台商家运营，制定差异化运营策略，推动商家交易额持续增长，确保各项业绩指标达标。
+        </div>
+        <div class="timeline-tags">
+          <span class="timeline-tag">商家运营</span>
+          <span class="timeline-tag">平台交易</span>
+          <span class="timeline-tag">运营策略</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chengche Hangzhou -->
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">2017.07 — 2018.02</div>
+      <div class="timeline-card">
+        <div class="timeline-role">管培生</div>
+        <div class="timeline-company">橙车(上海)网络科技有限公司 &middot; 杭州</div>
+        <div class="timeline-desc">
+          总部轮岗培养，系统学习市场拓展、平台运营、供应商管理、招商管理等核心业务模块。
+        </div>
+        <ul class="timeline-achievements">
+          <li>负责商家管理期间，商家月均销售额达 <span class="metric">30W+</span>，多次超额完成业绩目标</li>
+          <li>集仓项目成功招商 <span class="metric">15</span> 家商家入驻，仓库入驻率达 <span class="metric">80%</span></li>
+        </ul>
+        <div class="timeline-tags">
+          <span class="timeline-tag">管培生</span>
+          <span class="timeline-tag">轮岗培养</span>
+          <span class="timeline-tag">招商管理</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Projects -->
+<section id="projects">
+  <div class="section-label reveal">// PROJECTS</div>
+  <h2 class="section-heading reveal">项目经验</h2>
+  <div class="projects-grid">
+    <div class="project-card reveal" onclick="openModal(0)">
+      <div class="project-number">01</div>
+      <div class="project-title">企业号入驻流程优化</div>
+      <div class="project-role-tag">经营分析 &middot; 2022.09 — 至今</div>
+      <div class="project-desc">
+        统筹企业号入驻认证流程从外部服务商迁移至公司内部，提升入驻效率与客户体验，同步实现成本优化。
+      </div>
+      <div class="project-results">
+        <h4>核心成果</h4>
+        <ul>
+          <li>提前一个月完成承接，入驻效率提升 <span class="metric-val">14.5pp</span></li>
+          <li>成本结余 <span class="metric-val">20%+</span></li>
+          <li>品质风控 <span class="metric-val">0</span> 违规</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="project-card reveal" onclick="openModal(1)">
+      <div class="project-number">02</div>
+      <div class="project-title">行业市场沙盘模型</div>
+      <div class="project-role-tag">数据分析师 &middot; 2021.01 — 2021.08</div>
+      <div class="project-desc">
+        建立全国一二线城市客户及市场体量沙盘模型，为城市开拓策略提供基础数据支持。
+      </div>
+      <div class="project-results">
+        <h4>核心成果</h4>
+        <ul>
+          <li>完成 <span class="metric-val">59</span> 个核心城市模型测算</li>
+          <li>建立市场容量推算模型</li>
+          <li>细分城市类型，输出差异化策略建议</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="project-card reveal" onclick="openModal(2)">
+      <div class="project-number">03</div>
+      <div class="project-title">业务指标体系搭建</div>
+      <div class="project-role-tag">数据分析师 &middot; 2019.09 — 2021.08</div>
+      <div class="project-desc">
+        利用OSM模型梳理业务指标，结合AHP、PPMCC等方法探索核心影响因素，建立Tableau可视化监控体系。
+      </div>
+      <div class="project-results">
+        <h4>核心成果</h4>
+        <ul>
+          <li>建立供应力分析模型与城市竞争力模型</li>
+          <li>输出异常监控警报及行动策略</li>
+          <li>半年完成 <span class="metric-val">2</span> 次迭代优化</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="project-card reveal" onclick="openModal(3)">
+      <div class="project-number">04</div>
+      <div class="project-title">商家评分指标体系</div>
+      <div class="project-role-tag">数据分析师 &middot; 2019.07 — 2019.12</div>
+      <div class="project-desc">
+        通过大数据建模与流量统计，建立覆盖客户交易体验全环节的商家评分体系，赋能商家运营。
+      </div>
+      <div class="project-results">
+        <h4>核心成果</h4>
+        <ul>
+          <li>3个月完成 <span class="metric-val">0&rarr;1</span> 搭建</li>
+          <li>商家认可度 <span class="metric-val">95%</span></li>
+          <li>客户满意度 <span class="metric-val">90%</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Education -->
+<section id="education">
+  <div class="section-label reveal">// EDUCATION</div>
+  <h2 class="section-heading reveal">教育背景</h2>
+  <div class="edu-card reveal">
+    <div class="edu-icon">&#x1F393;</div>
+    <div class="edu-info">
+      <h3>成都信息工程学院</h3>
+      <div class="edu-major">物流管理 &middot; 本科</div>
+      <div class="edu-date">2013.09 — 2017.06</div>
+    </div>
+  </div>
+  <div class="edu-extra reveal" style="margin-top: 20px;">
+    <strong>荣誉奖项：</strong>第六届全国大学生电子商务"创新、创意、及创业"挑战赛，荣获<strong>全国二等奖</strong>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact">
+  <div class="section-label reveal">// CONTACT</div>
+  <h2 class="section-heading reveal">联系方式</h2>
+  <div class="contact-grid reveal">
+    <a class="contact-item" href="tel:18408251658">
+      <div class="contact-icon">&#x1F4F1;</div>
+      <div>
+        <div class="contact-label">电话</div>
+        <div class="contact-value">18408251658</div>
+      </div>
+    </a>
+    <a class="contact-item" href="mailto:yangxiaoguo94@outlook.com">
+      <div class="contact-icon">&#x2709;&#xFE0F;</div>
+      <div>
+        <div class="contact-label">邮箱</div>
+        <div class="contact-value">yangxiaoguo94@outlook.com</div>
+      </div>
+    </a>
+    <div class="contact-item">
+      <div class="contact-icon">&#x1F4AC;</div>
+      <div>
+        <div class="contact-label">微信</div>
+        <div class="contact-value">bin_love</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>Yang Binbin &copy; 2026 &middot; Designed with care</span>
+</footer>
+
+<!-- Project Modals -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-content" id="modal-content">
+    <button class="modal-close" onclick="closeModal()">&#x2715;</button>
+  </div>
+</div>
+
+<script>
+// ===== Typing Effect =====
+const titles = ['经营分析师', '数据分析专家', '指标体系建设者', '商业智能搭建者', '数据驱动决策者'];
+let titleIdx = 0, charIdx = 0, isDeleting = false;
+const typedEl = document.getElementById('typed-text');
+
+function typeEffect() {
+  const current = titles[titleIdx];
+  if (isDeleting) {
+    typedEl.textContent = current.substring(0, charIdx--);
+    if (charIdx < 0) {
+      isDeleting = false;
+      titleIdx = (titleIdx + 1) % titles.length;
+      setTimeout(typeEffect, 500);
+      return;
+    }
+    setTimeout(typeEffect, 40);
+  } else {
+    typedEl.textContent = current.substring(0, ++charIdx);
+    if (charIdx === current.length) {
+      isDeleting = true;
+      setTimeout(typeEffect, 2000);
+      return;
+    }
+    setTimeout(typeEffect, 80);
+  }
+}
+typeEffect();
+
+// ===== Counter Animation =====
+function animateCounters() {
+  document.querySelectorAll('.counter').forEach(counter => {
+    const target = +counter.getAttribute('data-target');
+    const duration = 1800;
+    const start = performance.now();
+    function update(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      counter.textContent = Math.floor(eased * target);
+      if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  });
+}
+setTimeout(animateCounters, 600);
+
+// ===== Scroll Reveal =====
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      entry.target.querySelectorAll('.skill-fill').forEach(bar => {
+        const w = bar.getAttribute('data-width');
+        setTimeout(() => { bar.style.width = w + '%'; }, 200);
+      });
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal, .timeline-item').forEach(el => observer.observe(el));
+
+// ===== Nav scroll =====
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('nav');
+  nav.classList.toggle('scrolled', window.scrollY > 40);
+
+  const sections = document.querySelectorAll('section');
+  let current = '';
+  sections.forEach(sec => {
+    if (window.scrollY >= sec.offsetTop - 180) {
+      current = sec.getAttribute('id');
+    }
+  });
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+});
+
+// ===== Mobile Menu =====
+function toggleMenu() {
+  document.querySelector('.nav-links').classList.toggle('open');
+}
+
+document.querySelectorAll('.nav-links a').forEach(a => {
+  a.addEventListener('click', () => {
+    document.querySelector('.nav-links').classList.remove('open');
+  });
+});
+
+// ===== Project Modals =====
+const projectDetails = [
+  {
+    title: '企业号入驻流程优化',
+    role: '经营分析 · 2022.09 — 至今',
+    background: '企业号入驻认证流程由公司内部及外部服务商双团队审核。为提升客户入驻体验与效率，同步推进成本优化，统筹将整体流程迁移至公司内部。',
+    responsibilities: [
+      '主导项目推进，拉通业务方、产品、风控等相关方达成目标共识',
+      '协调建立入驻流程核心交付指标体系，确定指标口径及目标值',
+      '梳理审核SOP标准流程，推动前端客户提交信息节点优化',
+      '协调平台产品团队从0到1建立相关产品工具支持',
+      '内部承接经营成本把控，结合业务发展进行人员需求预估与调配'
+    ],
+    results: [
+      '提前一个月完成业务承接，整体入驻效率提升 14.5pp',
+      '年度成本结余 20%+',
+      '内部品质风控 0 违规，业务漏放风险控制在 1% 以内'
+    ]
+  },
+  {
+    title: '行业市场沙盘模型',
+    role: '数据分析师 · 2021.01 — 2021.08',
+    background: '为摸清市场客户基本情况，分析公司业务差距及机会点，建立市场沙盘模型，为全国核心城市客户及市场体量建模，为城市开拓策略提供数据支持。',
+    responsibilities: [
+      '调取车管所车型保有量数据，利用Access和PowerQuery进行数据清洗与加工',
+      '结合公司现有数据建立车辆配件维修价格测算模型',
+      '构建汽车配件城市容量模型，指导业务开拓策略',
+      '利用Tableau实现可视化城市沙盘展示',
+      '负责项目整体统筹规划、数据清洗及分析建模'
+    ],
+    results: [
+      '完成 59 个核心城市车型保有量、配件采购量、维修厂数量及体量模型测算',
+      '建立市场容量推算模型',
+      '依据模型结果细分城市类型，输出差异化市场开拓策略建议'
+    ]
+  },
+  {
+    title: '业务指标体系搭建',
+    role: '数据分析师 · 2019.09 — 2021.08',
+    background: '为驱动市场业务发展，量化业务运作情况，指导市场人员制定开拓策略，利用OSM模型梳理业务指标，结合多种分析方法探索核心影响因素，建立可视化监控体系。',
+    responsibilities: [
+      '利用OSM模型梳理业务指标，确定原子指标逻辑定义',
+      '从SAP HANA提取分析数据，确保数据准确性',
+      '利用Python和PowerPivot结合AHP层次分析、PPMCC相关性分析等方法探索核心因素',
+      '建立Tableau可视化监控看板',
+      '持续跟踪业务使用反馈，迭代优化指标体系'
+    ],
+    results: [
+      '建立供应力分析模型，指导业务方优化区域供应策略',
+      '输出城市竞争力模型，提炼关键业务指标',
+      '建立异常监控数据警报机制，输出改善建议和行动策略',
+      '半年完成 2 次迭代优化'
+    ]
+  },
+  {
+    title: '商家评分指标体系搭建',
+    role: '数据分析师 · 2019.07 — 2019.12',
+    background: '通过公司大数据建模算法，结合流量统计应用，计算商家在平台各项指标数据，建立覆盖客户交易体验全环节的"商家评分体系"。该体系是商家绩效、智能分流、商家分级赋能等关联体系的基础。',
+    responsibilities: [
+      '主导业务调查、指标筛选、数据建模、数据测试、看板需求跟进全流程',
+      '攻克指标评分归一化难题，涵盖效率、品质、GMV、客户评分四大维度',
+      '确保评分体系可作为商家运营基础数据指导实际业务'
+    ],
+    results: [
+      '3个月完成从 0 到 1 的搭建，3个月落地实行调优',
+      '商家整体认可度达 95%',
+      '客户整体满意度达 90%',
+      '显著提升商家运营效率'
+    ]
+  }
+];
+
+function openModal(idx) {
+  const p = projectDetails[idx];
+  const modal = document.getElementById('modal-content');
+  modal.innerHTML = `
+    <button class="modal-close" onclick="closeModal()">&#x2715;</button>
+    <h2>${p.title}</h2>
+    <div class="modal-role">${p.role}</div>
+    <div class="modal-section">
+      <h3>项目背景</h3>
+      <p>${p.background}</p>
+    </div>
+    <div class="modal-section">
+      <h3>项目职责</h3>
+      <ul>${p.responsibilities.map(r => `<li>${r}</li>`).join('')}</ul>
+    </div>
+    <div class="modal-section">
+      <h3>核心成果</h3>
+      <ul>${p.results.map(r => `<li>${r}</li>`).join('')}</ul>
+    </div>
+  `;
+  document.getElementById('modal-overlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('modal-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// ===== Theme Toggle =====
+let currentTheme = 'dark';
+document.documentElement.setAttribute('data-theme', currentTheme);
+
+function toggleTheme() {
+  currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', currentTheme);
+  document.getElementById('theme-icon').innerHTML = currentTheme === 'dark' ? '&#9790;' : '&#9728;';
+}
+</script>
+</body>
+</html>
