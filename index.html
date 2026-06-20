@@ -409,6 +409,80 @@ footer { position: relative; z-index: 1; text-align: center; padding: 32px; bord
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 5px; }
+
+/* ===== Lock Screen ===== */
+.lock-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 9999; display: flex; align-items: center; justify-content: center;
+  background: #0a0e17;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+.lock-overlay.unlocked { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.lock-box {
+  text-align: center; padding: 48px 40px;
+  max-width: 420px; width: 90%;
+}
+.lock-box .lock-icon {
+  font-size: 52px; margin-bottom: 16px;
+  background: linear-gradient(135deg, #6366f1, #a855f7, #f43f5e);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.lock-box h2 { font-size: 28px; font-weight: 700; color: #e2e8f0; margin-bottom: 6px; }
+.lock-box .lock-sub { font-size: 14px; color: #64748b; margin-bottom: 28px; }
+
+.lock-input-wrap {
+  position: relative; margin-bottom: 20px;
+}
+.lock-input-wrap input {
+  width: 100%; padding: 14px 18px; font-size: 16px;
+  background: rgba(16,22,38,0.9); border: 1px solid rgba(99,102,241,0.2);
+  border-radius: 10px; color: #e2e8f0; outline: none;
+  transition: all 0.3s; text-align: center;
+  letter-spacing: 4px;
+}
+.lock-input-wrap input:focus {
+  border-color: #6366f1; box-shadow: 0 0 20px rgba(99,102,241,0.15);
+}
+.lock-input-wrap input::placeholder {
+  letter-spacing: 1px; color: #475569;
+}
+
+.lock-btn {
+  width: 100%; padding: 14px; font-size: 15px; font-weight: 600;
+  border: none; border-radius: 10px; cursor: pointer;
+  background: linear-gradient(135deg, #6366f1, #a855f7);
+  color: #fff; transition: all 0.3s;
+}
+.lock-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(99,102,241,0.4); }
+
+.lock-error {
+  color: #f43f5e; font-size: 13px; margin-top: 12px;
+  opacity: 0; transition: opacity 0.3s; min-height: 20px;
+}
+.lock-error.show { opacity: 1; }
+
+.lock-particles {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0;
+}
+.lock-box { position: relative; z-index: 1; }
+
+[data-theme="light"] .lock-overlay { background: #f8fafc; }
+[data-theme="light"] .lock-box h2 { color: #1e293b; }
+[data-theme="light"] .lock-box .lock-sub { color: #64748b; }
+[data-theme="light"] .lock-input-wrap input {
+  background: rgba(255,255,255,0.9); color: #1e293b;
+  border-color: rgba(0,0,0,0.08);
+}
+[data-theme="light"] .lock-input-wrap input:focus {
+  border-color: #4f46e5; box-shadow: 0 0 20px rgba(79,70,229,0.1);
+}
+
+/* particle dots inside lock screen */
+.lock-particle { position: absolute; border-radius: 50%; background: rgba(99,102,241,0.3); pointer-events: none; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--gradient-primary); border-radius: 3px; }
 
@@ -828,7 +902,77 @@ footer { position: relative; z-index: 1; text-align: center; padding: 32px; bord
   </div>
 </div>
 
+<!-- Lock Screen -->
+<div class="lock-overlay" id="lockOverlay">
+  <canvas class="lock-particles" id="lockParticles"></canvas>
+  <div class="lock-box">
+    <div class="lock-icon">🔒</div>
+    <h2>需要密码</h2>
+    <p class="lock-sub">此简历页面已加密，请输入密码查看</p>
+    <div class="lock-input-wrap">
+      <input type="password" id="lockPassword" placeholder="请输入密码" autofocus>
+    </div>
+    <button class="lock-btn" onclick="checkPassword()">解锁</button>
+    <div class="lock-error" id="lockError">密码错误，请重试</div>
+  </div>
+</div>
+
 <script>
+// ===== Lock Screen =====
+const PASSWORD_HASH = '0798d730ce3da7bb3fff234fb0b8e92a40bd63e90baa167a55e5979ba89aa993';
+
+// Lock particles
+const lockCanvas = document.getElementById('lockParticles');
+const lctx = lockCanvas.getContext('2d');
+let lW, lH, lParticles = [];
+function lResize() { lW = lockCanvas.width = window.innerWidth; lH = lockCanvas.height = window.innerHeight; }
+lResize();
+window.addEventListener('resize', lResize);
+class LPart {
+  constructor() { this.x = Math.random() * lW; this.y = Math.random() * lH; this.r = Math.random() * 2 + 0.5; this.speed = Math.random() * 0.3 + 0.1; this.op = Math.random() * 0.4 + 0.1; }
+  update() { this.y += this.speed; if (this.y > lH + 5) { this.y = -5; this.x = Math.random() * lW; } }
+  draw() { lctx.fillStyle = `rgba(99,102,241,${this.op})`; lctx.beginPath(); lctx.arc(this.x, this.y, this.r, 0, Math.PI * 2); lctx.fill(); }
+}
+for (let i = 0; i < 40; i++) lParticles.push(new LPart());
+function lAnimate() { lctx.clearRect(0, 0, lW, lH); lParticles.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(lAnimate); }
+lAnimate();
+
+async function checkPassword() {
+  const input = document.getElementById('lockPassword');
+  const error = document.getElementById('lockError');
+  const pwd = input.value.trim();
+  if (!pwd) { error.textContent = '请输入密码'; error.classList.add('show'); return; }
+  try {
+    const enc = new TextEncoder().encode(pwd);
+    const hashBuf = await crypto.subtle.digest('SHA-256', enc);
+    const hashArr = Array.from(new Uint8Array(hashBuf));
+    const hashHex = hashArr.map(b => b.toString(16).padStart(2, '0')).join('');
+    if (hashHex === PASSWORD_HASH) {
+      document.getElementById('lockOverlay').classList.add('unlocked');
+      localStorage.setItem('ybb_unlocked', '1');
+      document.getElementById('lockPassword').blur();
+    } else {
+      error.textContent = '密码错误，请重试 ✘';
+      error.classList.add('show');
+      input.value = '';
+      input.focus();
+      input.style.borderColor = '#f43f5e';
+      setTimeout(() => { input.style.borderColor = ''; }, 1000);
+    }
+  } catch(e) {
+    // Fallback: simple comparison if SubtleCrypto not available
+    error.textContent = '环境不支持加密，请使用现代浏览器';
+    error.classList.add('show');
+  }
+}
+
+document.getElementById('lockPassword').addEventListener('keydown', e => { if (e.key === 'Enter') checkPassword(); });
+
+// Check localStorage on load
+if (localStorage.getItem('ybb_unlocked')) {
+  document.getElementById('lockOverlay').classList.add('unlocked');
+}
+
 // ===== 星空粒子 =====
 const canvas = document.getElementById('particles');
 const ctx = canvas.getContext('2d');
